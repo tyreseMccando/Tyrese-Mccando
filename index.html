@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="libs/css/style.css" rel="stylesheet">
+    <title>GEONAMES API TABLE</title>
+</head>
+<body>
+    <header>
+        <nav>
+            <span>GEONAMES API TABLE</span>
+        </nav>
+    </header>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">API Name</th>
+                <th scope="col" colspan="2">User Inputs</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>EARTHQUAKE</td>
+                <td>
+                    <form>
+                        <label for="northInputE">North</label>
+                        <input id="northInputE" type="text" value="44.1">
+
+                        <label for="eastInputE">East</label>
+                        <input id="eastInputE" type="text" value="-22.4">
+
+                        <label for="southInputE">South</label>
+                        <input id="southInputE" type="text" value="-9.9">
+
+                        <label for="westInputE">West</label>
+                        <input id="westInputE" type="text" value="55.2">
+                    </form>
+                </td>
+                <td>
+                    <button type="button" id="submitE">Submit</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>WEATHER</td>
+                <td>
+                    <label for="northInputW">North</label>
+                    <input id="northInputW" type="text" value="44.1">
+
+                    <label for="eastInputW">East</label>
+                    <input id="eastInputW" type="text" value="-22.4">
+
+                    <label for="southInputW">South</label>
+                    <input id="southInputW" type="text" value="-9.9">
+
+                    <label for="westInputW">West</label>
+                    <input id="westInputW" type="text" value="55.2">
+                </td>
+                <td>
+                    <button type="button" id="submitW">Submit</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>TIMEZONE</td>
+                <td>
+                    <label for="latInputT">Latitude</label>
+                    <input id="latInputT" type="text" value="47.01">
+
+                    <label for="lngInputT">Longitude</label>
+                    <input id="lngInputT" type="text" value="10.2">
+                </td>
+                <td>
+                    <button type="button"  id="submitT">Submit</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="api-table">
+        <tr>
+            <th class="api-column">Earthquake API</th>
+            <th class="api-column">Weather API</th>
+            <th class="api-column">Timezone API</th>
+        </tr>
+        <tr>
+            <td class="api-column">
+                <div class="api-description">Description: Lists the most recent earthquake relative to the user inputs.</div>
+                <div id="rowOneHeaderE"></div>
+                <div id="rowOneResultE"></div>
+                <div id="rowTwoHeadingE"></div>
+                <div id="rowTwoResultE"></div>
+                <div id="rowThreeHeadingE"></div>
+                <div id="rowThreeResultE"></div>
+                <div id="rowFourHeadingE"></div>
+                <div id="rowFourResultE"></div>
+                <div id="rowFiveHeadingE"></div>
+                <div id="rowFiveResultE"></div>
+            </td>
+            
+            <td class="api-column">
+                <div class="api-description">Description: Lists the most recent weather update relative to the user inputs.</div>
+                <div id="rowOneHeadingW"></div>
+                <div id="rowOneResultW"></div>
+                <div id="rowTwoHeadingW"></div>
+                <div id="rowTwoResultW"></div>
+                <div id="rowThreeHeadingW"></div>
+                <div id="rowThreeResultW"></div>
+                <div id="rowFourHeadingW"></div>
+                <div id="rowFourResultW"></div>
+                <div id="rowFiveHeadingW"></div>
+                <div id="rowFiveResultW"></div>
+            </td>
+
+            <td class="api-column">
+                <div class="api-description">Description: Lists timezone data relative to the user inputs.</div>
+                <div id="rowOneHeadingT"></div>
+                <div id="rowOneResultT"></div>
+                <div id="rowTwoHeadingT"></div>
+                <div id="rowTwoResultT"></div>
+                <div id="rowThreeHeadingT"></div>
+                <div id="rowThreeResultT"></div>
+                <div id="rowFourHeadingT"></div>
+                <div id="rowFourResultT"></div>
+                <div id="rowFiveHeadingT"></div>
+                <div id="rowFiveResultT"></div>
+            </td>
+        </tr>
+    </table>
+
+    <script src="libs/js/jquery-2.2.3.min.js"></script>
+    <script src="libs/js/script.js"></script>
+</body>
+</html>
