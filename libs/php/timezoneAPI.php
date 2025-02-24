@@ -4,7 +4,7 @@
 
 	$executionStartTime = microtime(true);
 	
-	$url = "http://api.geonames.org/timezoneJSON?formatted=true&lat=". $_REQUEST['lat']. "&lng=" . $_REQUEST['lng'] . "&username=tyresejm03";
+	$url = "http://api.geonames.org/timezoneJSON?formatted=true&lat=". $_REQUEST['lat']. "&lng=" . $_REQUEST['lng'] . "&username=tyresejm03&style=full";
 
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
