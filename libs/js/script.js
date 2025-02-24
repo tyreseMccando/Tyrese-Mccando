@@ -99,13 +99,13 @@ $('#submitT').click(function () {
                 $('#rowThreeHeadingT').html('Sunrise:');
                 $('#rowFourHeadingT').html('Sunset:');
                 $('#rowFiveHeadingT').html('GMT Offset:');
-                $('#rowSixHeadingT').html("DST Offset")
-                $('#rowOneResultT').html(result['data'][0]['countryName']);
-                $('#rowTwoResultT').html(result['data'][0]['countryCode']);
-                $('#rowThreeResultT').html(result['data'][0]['sunrise']);
-                $('#rowFourResultT').html(result['data'][0]['sunset']);
-                $('#rowFiveResultT').html(result['data'][0]['gmtOffset']);
-                $('#rowSixResultT').html(result['data'][0]['dstOffset']);
+                $('#rowSixHeadingT').html("DST Offset: ")
+                $('#rowOneResultT').html(result['data']['countryName']);
+                $('#rowTwoResultT').html(result['data']['countryCode']);
+                $('#rowThreeResultT').html(result['data']['sunrise']);
+                $('#rowFourResultT').html(result['data']['sunset']);
+                $('#rowFiveResultT').html(result['data']['gmtOffset']);
+                $('#rowSixResultT').html(result['data']['dstOffset']);
             }
 
         },
