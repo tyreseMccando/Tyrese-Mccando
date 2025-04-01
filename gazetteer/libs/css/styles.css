@@ -1,0 +1,84 @@
+/* Ensure full height for HTML and body */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fixed navbar at the top with a consistent height */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;  /* Fixed height for the navbar */
+  background-color: #343a40;
+  padding: 10px 0;  /* Adjust padding if needed */
+}
+
+/* Adjust map container to fill the remaining space */
+#map {
+  position: absolute;
+  top: 60px;  /* Offset the map from the navbar's height */
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 60px);  /* Take up the remaining space below the navbar */
+  z-index: 1;  /* Ensure the map stays below the navbar */
+}
+
+/* EasyButton style */
+.leaflet-easybutton-button {
+  background-color: #fff;
+  border-radius: 50%;
+  border: 2px solid #333;
+}
+
+.leaflet-easybutton-button:hover {
+  background-color: #f0f0f0;
+}
+
+/* Dark Mode styles */
+body.dark-mode {
+  background-color: #121212;
+  color: #f1f1f1;
+}
+
+body.dark-mode .modal-content {
+  background-color: #1e1e1e;
+  color: #f1f1f1;
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control {
+  background-color: #333;
+  color: #fff;
+  border-color: #444;
+}
+
+body.dark-mode .navbar {
+  background-color: #111 !important;
+}
+
+body.dark-mode .list-group-item {
+  background-color: #1e1e1e;
+  color: #fff;
+  border-color: #333;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .navbar {
+      font-size: 14px;
+      padding: 8px 0;
+  }
+
+  #map {
+      margin-top: 50px;  /* Smaller margin for mobile */
+  }
+}
+
+@font-face {
+  font-family: 'Font Awesome 5 Free';
+  src: url('../webfonts/fa-solid-900.woff2') format('woff2'),
+       url('../webfonts/fa-solid-900.woff') format('woff'),
+       url('../webfonts/fa-solid-900.ttf') format('truetype');
