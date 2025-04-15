@@ -7,8 +7,6 @@ $country = isset($_GET['query']) ? filter_input(INPUT_GET, 'query', FILTER_SANIT
 // Use the current year as default
 $year = date("Y");
 
-// Build the API URL using the Nager.Date Public Holidays API
-// e.g., https://date.nager.at/api/v3/PublicHolidays/2025/GB
 $holidayApiUrl = "https://date.nager.at/api/v3/PublicHolidays/{$year}/" . urlencode($country);
 
 // Initialize a cURL session
