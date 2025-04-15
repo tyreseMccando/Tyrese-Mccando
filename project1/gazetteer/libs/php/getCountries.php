@@ -31,16 +31,11 @@ curl_setopt($ch, CURLOPT_TIMEOUT, 60); // Timeout in seconds
 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
 curl_setopt($ch, CURLOPT_ENCODING, "");
 
-// Depending on the API and networking conditions, you may force HTTP/1.0 to avoid chunked encoding issues.
-// If the API supports HTTP/1.1 reliably, you can remove this line.
 curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_0);
 
 // Enable SSL certificate verification
 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-
-// Optional: If your environment lacks an up-to-date CA bundle, specify the path to a valid cacert.pem file
-// curl_setopt($ch, CURLOPT_CAINFO, '/path/to/cacert.pem');
 
 $response = curl_exec($ch);
 
