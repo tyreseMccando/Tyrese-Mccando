@@ -64,7 +64,7 @@ L.easyButton('fa-newspaper', function () {
 // Add Leaflet EasyButton for the Geographical Information modal
 L.easyButton('fa-globe', function() {
     // Get the selected country code from the dropdown
-    const selectedCountryCode = $('#countrySelect').val();  // Assuming the dropdown has id "countrySelect"
+    const selectedCountryCode = $('#countrySelect').val();  
 
     // Ensure that a country is selected before fetching info
     if (selectedCountryCode) {
@@ -177,7 +177,7 @@ function triggerLiveConversion() {
     $.ajax({
         url: 'libs/php/convertCurrency.php',
         method: 'GET',
-        dataType: 'json', // 🔥 This ensures proper parsing
+        dataType: 'json', // This ensures proper parsing
         data: {
             fromCurrency: from,
             toCurrency: to,
@@ -303,7 +303,7 @@ function getCountryFromCoords(lat, lon) {
         data: {
             lat: lat,
             lng: lon,
-            username: "tyresejm03"  // ensure this username is registered and active
+            username: "tyresejm03" 
         },
         success: function(response) {
             if (response.countryCode) {
@@ -358,7 +358,7 @@ function highlightCountryBorder(countryCode) {
 // ============================================================
 function loadCountries() {
     $.ajax({
-        url: "libs/php/getCountries.php",  // Now accessing PHP for countries
+        url: "libs/php/getCountries.php",  // Accessing PHP for countries
         method: "GET",
         dataType: "json",
         success: function (data) {
@@ -397,7 +397,7 @@ $("#countrySelect").on("change", function () {
         // Save the selected country code
         localStorage.setItem("selectedCountry", countryCode);
 
-        map.setView([lat, lon], 6); // Change zoom level (6 is just an example)
+        map.setView([lat, lon], 6); // Change zoom level 
         fetchCountryData(countryCode, lat, lon, currencyCode);
         highlightCountryBorder(countryCode);
         fetchPOIsForCountry(countryCode);
@@ -615,31 +615,31 @@ var customIcons = {
         popupAnchor: [0, -32] // Popup position
     }),
     landmark: L.icon({
-        iconUrl: 'libs/css/images/landmark.png', // Replace with your landmark icon path
+        iconUrl: 'libs/css/images/landmark.png', // landmark icon path
         iconSize: [32, 32],
         iconAnchor: [16, 32],
         popupAnchor: [0, -32]
     }),
     park: L.icon({
-        iconUrl: 'libs/css/images/park.png', // Replace with your park icon path
+        iconUrl: 'libs/css/images/park.png', // park icon path
         iconSize: [32, 32],
         iconAnchor: [16, 32],
         popupAnchor: [0, -32]
     }),
     mountain: L.icon({
-        iconUrl: 'libs/css/images/mountain.png', // Replace with your mountain icon path
+        iconUrl: 'libs/css/images/mountain.png', // mountain icon path
         iconSize: [32, 32],
         iconAnchor: [16, 32],
         popupAnchor: [0, -32]
     }),
     airport: L.icon({
-        iconUrl: 'libs/css/images/airport.png', // Replace with your airport icon path
+        iconUrl: 'libs/css/images/airport.png', // airport icon path
         iconSize: [32, 32],
         iconAnchor: [16, 32],
         popupAnchor: [0, -32]
     }),
     default: L.icon({
-        iconUrl: 'libs/css/images/default.png', // Replace with your default icon path
+        iconUrl: 'libs/css/images/default.png', // default icon path
         iconSize: [32, 32],
         iconAnchor: [16, 32],
         popupAnchor: [0, -32]
@@ -727,7 +727,7 @@ function fetchGeoInfo(countryCode) {
         dataType: 'json',
         data: { countryCode: countryCode }, // Send the selected country code to the backend
         success: function(response) {
-            console.log('API Response:', response);  // Log the response for debugging
+            console.log('API Response:', response);  // Logs the response for debugging
 
             if (response.success) {
                 const countryData = response.data;
