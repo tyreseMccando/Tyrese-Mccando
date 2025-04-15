@@ -4,7 +4,7 @@ header('Content-Type: application/json');
 // Get the country code (ISO 3166-1 alpha-2), default to 'US' if not provided
 $countryCode = isset($_GET['countryCode']) ? $_GET['countryCode'] : 'US';
 
-// Use HTTPS for the API call (if supported)
+// Use HTTPS for the API call 
 $apiUrl = "https://api.worldbank.org/v2/country/{$countryCode}/indicator/";
 
 // Define the economic indicators we want (GDP, Unemployment rate, etc.)
