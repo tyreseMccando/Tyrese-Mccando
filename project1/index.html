@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" type="image/png" href="libs/css/images/favicon.png">
+  <title>Gazetteer</title>
+
+  <!-- Leaflet & Plugins CSS -->
+  <link rel="stylesheet" href="libs/css/leaflet.css" />
+  <link rel="stylesheet" href="libs/css/leaflet.extra-markers.min.css" />
+  <link rel="stylesheet" href="libs/css/leaflet.awesome-markers.css" />
+  <link rel="stylesheet" href="libs/css/MarkerCluster.css" />
+  <link rel="stylesheet" href="libs/css/MarkerCluster.Default.css" />
+
+  <!-- Bootstrap & FontAwesome -->
+  <link rel="stylesheet" href="libs/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="libs/css/all.min.css" />
+
+  <!-- EasyButton & Custom Styles -->
+  <link rel="stylesheet" href="libs/css/easy-button.css" />
+  <link rel="stylesheet" href="libs/css/styles.css" />
+</head>
+
+<body>
+  <!-- Pre-loader -->
+  <div id="preloader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Country Selector -->
+  <span id="selectContainer">
+    <select id="countrySelect" class="form-select shadow-sm">
+      <option value="">Select a country...</option>
+    </select>
+  </span>
+
+  <!-- Map Container -->
+  <div id="map" style="width: 100%; height: 500px;"></div>
+
+  <!-- Error Message -->
+  <div id="errorMessage" style="color: red; margin-top: 0.5em;"></div>
+
+  <!-- Country Information Modal -->
+  <div
+    class="modal fade"
+    id="countryModal"
+    tabindex="-1"
+    aria-labelledby="modalTitle"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content border-0 shadow">
+
+        <!-- Header -->
+        <div class="modal-header bg-success text-white align-items-center">
+          <i class="fa fa-info-circle me-2"></i>
+          <h5 class="modal-title" id="modalTitle">Country Information</h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+
+        <!-- Body Table -->
+        <div class="modal-body p-0">
+          <table class="table mb-0">
+            <tbody>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-landmark me-2 text-secondary"></i>
+                  Capital city
+                </td>
+                <td id="capital" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-globe me-2 text-secondary"></i>
+                  Continent
+                </td>
+                <td id="continent" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-users me-2 text-secondary"></i>
+                  Population
+                </td>
+                <td id="population" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-money-bill-wave me-2 text-secondary"></i>
+                  Currency
+                </td>
+                <td id="currency" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-exchange-alt me-2 text-secondary"></i>
+                  Exchange Rate
+                </td>
+                <td id="exchangeRate" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-cloud me-2 text-secondary"></i>
+                  Weather
+                </td>
+                <td id="weather" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-wikipedia-w me-2 text-secondary"></i>
+                  Wikipedia
+                </td>
+                <td class="text-end">
+                  <a id="wikiLink" href="#" target="_blank">More Info</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Forecast Modal -->
+  <div id="weatherModal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+
+        <!-- Header -->
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">
+            <span id="weatherLocation">Weather Forecast</span>
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+
+          <!-- Today Card -->
+          <div class="card mb-3 border-0">
+            <div class="card-body d-flex align-items-center">
+              <div>
+                <div class="text-uppercase small">Today</div>
+                <div id="todayDesc" class="fw-bold"></div>
+                <img
+                  id="todayIcon"
+                  src=""
+                  alt=""
+                  class="mt-2"
+                  style="width: 48px;"
+                />
+              </div>
+              <div class="ms-auto text-end">
+                <div id="todayHigh" class="fs-2 fw-bold"></div>
+                <div id="todayLow" class="text-muted small"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Two Periods -->
+          <div class="row g-2">
+            <div class="col">
+              <div class="card text-center border-0">
+                <div class="card-body">
+                  <div id="day1Name" class="fw-bold"></div>
+                  <img
+                    id="day1Icon"
+                    src=""
+                    alt=""
+                    class="mb-1"
+                    style="width: 32px;"
+                  />
+                  <div id="day1High" class="fw-bold"></div>
+                  <div id="day1Low" class="text-muted small"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="card text-center border-0">
+                <div class="card-body">
+                  <div id="day2Name" class="fw-bold"></div>
+                  <img
+                    id="day2Icon"
+                    src=""
+                    alt=""
+                    class="mb-1"
+                    style="width: 32px;"
+                  />
+                  <div id="day2High" class="fw-bold"></div>
+                  <div id="day2Low" class="text-muted small"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer border-0 small text-muted">
+          Last updated <span id="weatherUpdated"></span> · Powered by
+          <a href="https://weatherapi.com" target="_blank">WeatherAPI.com</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Geographical Information Modal -->
+  <div
+    class="modal fade"
+    id="geoInfoModal"
+    tabindex="-1"
+    aria-labelledby="geoInfoModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content border-0 shadow">
+
+        <!-- Header -->
+        <div class="modal-header bg-brown text-white align-items-center">
+          <i class="fa fa-globe me-2"></i>
+          <h5 class="modal-title" id="geoInfoModalLabel">
+            Geographical Information
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+
+        <!-- Body Table -->
+        <div class="modal-body p-0">
+          <table class="table mb-0">
+            <tbody>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-flag me-2 text-secondary"></i>
+                  Country
+                </td>
+                <td id="geoCountryName" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-landmark me-2 text-secondary"></i>
+                  Capital
+                </td>
+                <td id="geoCapital" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-map-marker-alt me-2 text-secondary"></i>
+                  Latitude
+                </td>
+                <td id="geoLatitude" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-map-marker-alt me-2 text-secondary"></i>
+                  Longitude
+                </td>
+                <td id="geoLongitude" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-ruler-combined me-2 text-secondary"></i>
+                  Area
+                </td>
+                <td id="geoArea" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-globe me-2 text-secondary"></i>
+                  Region
+                </td>
+                <td id="geoRegion" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-map me-2 text-secondary"></i>
+                  Subregion
+                </td>
+                <td id="geoSubregion" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-clock me-2 text-secondary"></i>
+                  Timezone
+                </td>
+                <td id="geoTimezone" class="text-end"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Economic Overview Modal -->
+  <div
+    class="modal fade"
+    id="economicModal"
+    tabindex="-1"
+    aria-labelledby="economicModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content border-0 shadow">
+
+        <!-- Header -->
+        <div class="modal-header bg-orange text-white align-items-center">
+          <i class="fa fa-chart-line me-2"></i>
+          <h5 class="modal-title" id="economicModalLabel">Economic Overview</h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+
+        <!-- Body Data & Chart -->
+        <div class="modal-body p-0">
+          <table class="table mb-0">
+            <tbody>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-chart-bar me-2 text-secondary"></i>
+                  GDP
+                </td>
+                <td id="gdp" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-percent me-2 text-secondary"></i>
+                  Unemployment Rate
+                </td>
+                <td id="unemploymentRate" class="text-end"></td>
+              </tr>
+              <tr>
+                <td class="fw-medium">
+                  <i class="fa fa-truck-loading me-2 text-secondary"></i>
+                  Exports
+                </td>
+                <td id="exports" class="text-end"></td>
+              </tr>
+              <tr class="table-active">
+                <td class="fw-medium">
+                  <i class="fa fa-truck me-2 text-secondary"></i>
+                  Imports
+                </td>
+                <td id="imports" class="text-end"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Chart -->
+          <div class="px-4 pt-3">
+            <canvas id="economicChartCanvas" height="250"></canvas>
+          </div>
+
+          <!-- Footer Note -->
+          <div class="p-3 bg-light text-center small">
+            For more details, visit
+            <a href="https://data.worldbank.org/" target="_blank">World Bank Data</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Currency Converter Modal -->
+  <div
+    id="currencyConverterModal"
+    class="modal fade"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-md modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+
+        <!-- Header -->
+        <div class="modal-header bg-secondary text-white">
+          <h5 class="modal-title">Currency Calculator</h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white ms-auto"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="fromAmount" class="form-label">From USD</label>
+            <input
+              type="number"
+              id="fromAmount"
+              class="form-control"
+              min="0"
+              value="1"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="toCurrency" class="form-label">Convert to</label>
+            <select id="toCurrency" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label for="toAmount" class="form-label">Result</label>
+            <input
+              type="text"
+              id="toAmount"
+              class="form-control"
+              readonly
+            />
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer border-0">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-bs-dismiss="modal"
+          >
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Wikipedia Summary Modal -->
+  <div
+    class="modal fade"
+    id="wikipediaModal"
+    tabindex="-1"
+    aria-labelledby="wikipediaModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+
+        <!-- Header -->
+        <div class="modal-header">
+          <h5 class="modal-title" id="wikipediaModalLabel">
+            Wikipedia Summary
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+          <p id="wikiSummary">Loading summary...</p>
+          <p>
+            <a id="wikiFullLink" href="#" target="_blank">
+              Read full article on Wikipedia
+            </a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Public Holidays Modal -->
+  <div class="modal fade" id="holidaysModal" tabindex="-1" aria-labelledby="holidaysModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-yellow text-dark align-items-center">
+          <h5 class="modal-title" id="holidaysModalLabel">Public Holidays</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p id="holidaysContent">Loading public holidays...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet & Plugin Scripts -->
+  <script src="libs/js/leaflet.js"></script>
+  <script src="libs/js/leaflet.markercluster.js"></script>
+  <script src="libs/js/leaflet.extra-markers.min.js"></script>
+  <script src="libs/js/leaflet.awesome-markers.min.js"></script>
+
+  <!-- jQuery & Bootstrap -->
+  <script src="libs/js/jquery.min.js"></script>
+  <script src="libs/js/bootstrap.bundle.min.js"></script>
+
+  <!-- EasyButton & Other Libs -->
+  <script src="libs/js/easy-button.js"></script>
+  <script src="libs/js/wikiMapping.js"></script>
+  <!-- <script src="libs/js/date.js"></script> -->
+  <script src="libs/js/numeral.min.js"></script>
+  <script src="libs/js/en-gb.min.js"></script>
+  <script>numeral.locale('en-gb');</script>
+
+  <!-- Chart.js -->
+  <script src="libs/js/chart.umd.min.js"></script>
+
+  <!-- Main Script -->
+  <script src="libs/js/script.js"></script>
+</body>
+
+</html>
