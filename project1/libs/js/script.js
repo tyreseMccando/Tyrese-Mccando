@@ -1,6 +1,10 @@
 // ============================================================
 // INITIALIZE LEAFLET MAP WITH LAYER CONTROL
 // ============================================================
+// tell Leaflet where to find its default shadow
+L.Icon.Default.mergeOptions({
+  shadowUrl: 'img/marker-shadow.png'
+});
 
 const extraIcons = {
     city:     L.ExtraMarkers.icon({ prefix: 'fa', icon: 'fa-city',       markerColor: 'green',  shape: 'circle' }),
@@ -871,32 +875,46 @@ function numberWithCommas(x) {
 }
 
 function fetchHolidays() {
-    const selectedCountry = $("#countrySelect").val();
-    $.ajax({
-      url: "libs/php/getPublicHolidays.php",
-      method: "GET",
-      data: { query: selectedCountry },
-      dataType: "json",
-      success(response) {
-        if (response.status === "ok" && response.holidays.length) {
-          let html = "";
-          response.holidays.forEach(h => {
-            html += `
-              <div class="holiday-item mb-3">
-                <h6>${formatDate(h.date, 'dd MMM yyyy')}</h6>
-                <p>${h.localName} (${h.name})</p>
-              </div>`;
+  const selectedCountry = $("#countrySelect").val();
+  $.ajax({
+    url: "libs/php/getPublicHolidays.php",
+    method: "GET",
+    data: { query: selectedCountry },
+    dataType: "json",
+    success(response) {
+      if (response.status === "ok" && response.holidays.length) {
+        // Extract the year from the first holiday
+        const firstDate = new Date(response.holidays[0].date);
+        const year = firstDate.getFullYear();
+
+        // Set the modal title
+        $("#holidaysModalLabel").text(`Public Holidays ${year}`);
+
+        // Build the list without the year in each entry
+        let html = "";
+        response.holidays.forEach(h => {
+          const d = new Date(h.date);
+          // format day + short month, e.g. "25 Dec"
+          const dayMonth = d.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short'
           });
-          $("#holidaysContent").html(html);
-        } else {
-          $("#holidaysContent").html("<p>No public holidays data available.</p>");
-        }
-      },
-      error() {
-        $("#holidaysContent").html("<p>Failed to fetch public holidays. Please try again later.</p>");
+          html += `
+            <div class="holiday-item mb-3">
+              <h6>${dayMonth}</h6>
+              <p>${h.localName} (${h.name})</p>
+            </div>`;
+        });
+        $("#holidaysContent").html(html);
+      } else {
+        $("#holidaysContent").html("<p>No public holidays data available.</p>");
       }
-    });
-  }
+    },
+    error() {
+      $("#holidaysContent").html("<p>Failed to fetch public holidays. Please try again later.</p>");
+    }
+  });
+}
   
 // Refresh public holidays when a new country is selected while the modal is open
 $("#countrySelect").on("change", function() {
