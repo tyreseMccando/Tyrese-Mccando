@@ -13,7 +13,17 @@ if ($conn->connect_error) {
     exit;
 }
 
-$query = "SELECT id, name FROM location ORDER BY name";
+// Fetch all locations, explicitly sorted alphabetically by name
+$query = "
+  SELECT
+    id,
+    name
+  FROM
+    location
+  ORDER BY
+    name ASC
+";
+
 $result = $conn->query($query);
 
 if (!$result) {

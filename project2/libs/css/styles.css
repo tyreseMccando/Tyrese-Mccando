@@ -24,3 +24,12 @@ tr {
 .myBtn {
   width: 70px;
 }
+
+#filterBtn:disabled {
+  background-color: #e7f1ff !important;
+  border-color:     #cce0ff !important;
+  color:            #495057 !important;
+  opacity:          1        !important;
+  cursor:           not-allowed;
+}
+
