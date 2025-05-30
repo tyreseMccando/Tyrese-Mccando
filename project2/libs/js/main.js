@@ -1,7 +1,6 @@
 // ============================================================================
 // CONFIGURATION & UTILITIES
 // ============================================================================
-
 $.ajaxSetup({ cache: false });
 
 // Utility functions for loading dropdown options
@@ -9,10 +8,10 @@ function loadDepartments(intoSelector, includeBlank) {
   $.getJSON('libs/php/getAllDepartments.php', function(result) {
     const $sel = $(intoSelector).empty();
     if (includeBlank) {
-      $sel.append('<option value="">-- choose department --</option>');
+      $sel.append('<option value="">All Departments</option>');
     }
     $.each(result.data, function() {
-      $sel.append($('<option>', { value: this.id, text: this.name }));
+      $sel.append($('<option>', { value: this.name, text: this.name }));
     });
   });
 }
@@ -21,10 +20,10 @@ function loadLocations(intoSelector, includeBlank) {
   $.getJSON('libs/php/getAllLocations.php', function(result) {
     const $sel = $(intoSelector).empty();
     if (includeBlank) {
-      $sel.append('<option value="">-- choose location --</option>');
+      $sel.append('<option value="">All Locations</option>');
     }
     $.each(result.data, function() {
-      $sel.append($('<option>', { value: this.id, text: this.name }));
+      $sel.append($('<option>', { value: this.name, text: this.name }));
     });
   });
 }
@@ -192,11 +191,23 @@ $("#locationsBtn").click(function () {
   refreshLocationTable();
 });
 
-// Refresh button
 $("#refreshBtn").click(function () {
+  // Reset search input and re-enable filter button
   $("#searchInp").val("");
   $("#filterBtn").prop("disabled", false);
 
+  // Reset filters
+  currentFilterDepartment = "";
+  currentFilterLocation = "";
+
+  // Reset filter dropdowns if modal has been initialized
+  $('#filterDepartment').val('');
+  $('#filterLocation').val('');
+
+  // Show all personnel rows in case filter was active
+  $("#personnelTableBody tr").show();
+
+  // Reload relevant tab content
   if ($("#personnelBtn").hasClass("active")) {
     refreshPersonnelTable();
   } else if ($("#departmentsBtn").hasClass("active")) {
@@ -224,85 +235,100 @@ $('#myTab button[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
 // ============================================================================
 // FILTER FUNCTIONALITY
 // ============================================================================
+// Global variables to store filter state
+let currentFilterDepartment = "";
+let currentFilterLocation = "";
 
 // Filter button
 $("#filterBtn").click(function () {
   if (!$("#personnelBtn").hasClass("active")) return;
+  $("#filterModal").modal("show");
+});
 
-  // Load departments for filter
+// When the modal is about to be shown, restore selection and reload dropdowns
+$("#filterModal").on("show.bs.modal", function () {
+  const $deptSelect = $('#filterDepartment');
+  const $locSelect = $('#filterLocation');
+  
+  // Capture the filter state when the modal opens
+  const previousDept = currentFilterDepartment;
+  const previousLoc = currentFilterLocation;
+  
+  // Load departments
   $.ajax({
     url: "libs/php/getAllDepartments.php",
     type: "GET",
     dataType: "json",
     success: function (result) {
-      const select = $("#filterDepartment").html('<option value="">All Departments</option>');
+      $deptSelect.empty().append('<option value="">All Departments</option>');
       $.each(result.data, function () {
-        select.append(`<option value="${this.name}">${this.name}</option>`);
+        $deptSelect.append(`<option value="${this.name}">${this.name}</option>`);
       });
+      $deptSelect.val(previousDept); // Restore previous selection
     }
   });
-
-  // Load locations for filter
+  
+  // Load locations
   $.ajax({
     url: "libs/php/getAllLocations.php",
     type: "GET",
     dataType: "json",
     success: function (result) {
-      const select = $("#filterLocation").html('<option value="">All Locations</option>');
+      $locSelect.empty().append('<option value="">All Locations</option>');
       $.each(result.data, function () {
-        select.append(`<option value="${this.name}">${this.name}</option>`);
+        $locSelect.append(`<option value="${this.name}">${this.name}</option>`);
       });
+      $locSelect.val(previousLoc); // Restore previous selection
     }
   });
-
-  $("#filterModal").modal("show");
 });
 
-// Filter modal setup - XOR logic for department/location selection
-$("#filterModal").on("show.bs.modal", function() {
-  $("#filterDepartment, #filterLocation").prop("disabled", false).val("");
+$("#filterDepartment").on("change", function () {
+  const selected = $(this).val();
+  currentFilterDepartment = selected;
+  applyFilter(); // Just apply the filter without clearing location
 });
 
-$("#filterDepartment").on("change", function() {
-  if (this.value) {
-    $("#filterLocation").val("").prop("disabled", true);
-  } else {
-    $("#filterLocation").prop("disabled", false);
-  }
+$("#filterLocation").on("change", function () {
+  const selected = $(this).val();
+  currentFilterLocation = selected;
+  applyFilter(); // Just apply the filter without clearing department
 });
 
-$("#filterLocation").on("change", function() {
-  if (this.value) {
-    $("#filterDepartment").val("").prop("disabled", true);
-  } else {
-    $("#filterDepartment").prop("disabled", false);
-  }
-});
-
-// Apply filter
-$("#applyFilterBtn").click(function() {
-  const selectedDept = $("#filterDepartment").val().toLowerCase();
-  const selectedLoc = $("#filterLocation").val().toLowerCase();
-
-  $("#filterModal").modal("hide");
-
-  $("#personnelTableBody tr").each(function() {
+// Apply the filter to the personnel table
+function applyFilter() {
+  const selectedDept = currentFilterDepartment.toLowerCase();
+  const selectedLoc = currentFilterLocation.toLowerCase();
+  
+  $("#personnelTableBody tr").each(function () {
     const rowDept = $(this).find("td:nth-child(2)").text().toLowerCase();
     const rowLoc = $(this).find("td:nth-child(3)").text().toLowerCase();
-
+    
     const show = (selectedDept === "" || rowDept === selectedDept) &&
                  (selectedLoc === "" || rowLoc === selectedLoc);
-
+    
     $(this).toggle(show);
   });
-});
+}
 
-// Clear filter
+// Clear filter button - FIXED VERSION
 $("#clearFilterBtn").click(function () {
-  $("#filterDepartment").val("");
-  $("#filterLocation").val("");
+  // Reset the current filter state FIRST - this is the key fix
+  currentFilterDepartment = "";
+  currentFilterLocation = "";
+  
+  // Clear dropdowns visually (the modal will reload them on next open)
+  $('#filterDepartment').val('');
+  $('#filterLocation').val('');
+  
+  // Reset UI
   $("#personnelTableBody tr").show();
   $("#searchInp").val("");
+  
+  // Refresh the personnel list (if needed)
+  refreshPersonnelTable();
+  
+  // Hide modal
   $("#filterModal").modal("hide");
 });
 
@@ -310,11 +336,9 @@ $("#clearFilterBtn").click(function () {
 // MODAL MANAGEMENT
 // ============================================================================
 
-// Universal modal setup - reload dropdowns when modals open
 $(document).on('show.bs.modal', '.modal', function(e) {
   const id = e.target.id;
 
-  // Skip modals that don't need dropdown refreshes
   const skipModals = [
     'addLocationModal',
     'areYouSureDeleteDepartmentModal',
@@ -325,32 +349,27 @@ $(document).on('show.bs.modal', '.modal', function(e) {
 
   if (skipModals.includes(id)) return;
 
-  // Reload filter dropdowns
-  loadDepartments('#filterDepartment', true);
-  loadLocations('#filterLocation', true);
-
-  // Reload dropdowns in personnel forms
+  // Reload dropdowns for personnel and departments modals
   loadDepartments('#addPersonnelModal select[name="department"]', false);
   loadDepartments('#editPersonnelModal select[name="department"]', false);
   loadLocations('#addPersonnelModal select[name="location"]', false);
   loadLocations('#editPersonnelModal select[name="location"]', false);
-
-  // Reload dropdowns in department forms
   loadLocations('#addDepartmentModal select[name="location"]', false);
   loadLocations('#editDepartmentModal select[name="location"]', false);
 });
 
-// Universal modal cleanup when hidden
+// Cleanup all modals except the filter
 $(document).on('hidden.bs.modal', '.modal', function () {
   const $modal = $(this);
+  if ($modal.attr('id') === 'filterModal') return;
+
   const $form = $modal.find('form');
-  
   if ($form.length) {
     $form[0].reset();
     $form.find('.is-invalid').removeClass('is-invalid');
     $form.find('.invalid-feedback').remove();
   }
-  
+
   $modal.find('button[type="submit"]').prop('disabled', false);
 });
 
